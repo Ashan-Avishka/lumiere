@@ -17,7 +17,7 @@ export default function ServicesPage() {
       <Navbar active="Services" />
 
       <main className="relative z-10">
-        <section className="pt-40 pb-0 bg-surface px-6">
+        <section className="pt-40 pb-20 bg-surface px-6">
           <Reveal className="max-w-8xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-6 px-4 py-2 skeuo-card !rounded-full">
               Services
