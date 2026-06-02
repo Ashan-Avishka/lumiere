@@ -1,0 +1,277 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Light mode tokens ── */
+:root {
+  --primary: #cba35c;
+
+  --color-bg: #f4f6f8;
+  --color-card: #ffffff;
+  --color-inset: #eff1f3;
+  --color-ink: #1d1d1f;
+  --color-muted: #86868b;
+
+  /* Skeuo shadow pairs */
+  --sk-s1: #d9dadd;
+  --sk-s2: #ffffff;
+  --sk-i1: #dce0e3;
+  --sk-i2: #ffffff;
+}
+
+/* ── Dark mode tokens ── */
+html.dark {
+  --color-bg: #0c0c0f;
+  --color-card: #1b1b1f;
+  --color-inset: #131317;
+  --color-ink: #f0f0f5;
+  --color-muted: #8a8a96;
+
+  --sk-s1: #050506;
+  --sk-s2: #222227;
+  --sk-i1: #080809;
+  --sk-i2: #202025;
+}
+
+/* ── Smooth theme transition ── */
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+/* ── Component layer ── */
+@layer components {
+  /* Glassmorphism Navigation */
+  .glass-nav {
+    background: rgba(244, 246, 248, 0.78);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.3s ease;
+  }
+
+  /* Neumorphic raised card */
+  .skeuo-card {
+    background: var(--color-card);
+    border-radius: 2.5rem;
+    box-shadow: 18px 18px 40px var(--sk-s1), -18px -18px 40px var(--sk-s2);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background 0.6s ease,
+      border-color 0.6s ease;
+  }
+  .skeuo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 25px 25px 50px var(--sk-s1), -25px -25px 50px var(--sk-s2);
+  }
+
+  /* Neumorphic inset surface */
+  .skeuo-inner {
+    background: var(--color-inset);
+    border-radius: 2rem;
+    box-shadow: inset 8px 8px 16px var(--sk-i1), inset -8px -8px 16px var(--sk-i2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  /* Secondary pill button */
+  .skeuo-btn {
+    background: linear-gradient(145deg, var(--color-card), var(--color-inset));
+    border-radius: 999px;
+    box-shadow: 6px 6px 14px var(--sk-s1), -6px -6px 14px var(--sk-s2);
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+  .skeuo-btn:active {
+    background: var(--color-inset);
+    box-shadow: inset 6px 6px 12px var(--sk-i1), inset -6px -6px 12px var(--sk-i2);
+    border-color: transparent;
+  }
+
+  /* Primary gold pill button */
+  .skeuo-primary {
+    background: linear-gradient(145deg, #dac18a, #b79353);
+    border-radius: 999px;
+    box-shadow: 6px 6px 15px var(--sk-s1), -6px -6px 15px var(--sk-s2);
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .skeuo-primary:hover {
+    filter: brightness(1.05);
+  }
+  .skeuo-primary:active {
+    box-shadow: inset 4px 4px 10px #9e7f48, inset -4px -4px 10px #e1b465;
+  }
+
+  .skeuo-input {
+    background: var(--color-inset);
+    border-radius: 1.5rem;
+    box-shadow: inset 4px 4px 8px var(--sk-i1), inset -4px -4px 8px var(--sk-i2);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: var(--color-ink);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  /* Bento grid */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: minmax(min-content, max-content);
+    gap: 1.5rem;
+  }
+
+  .ambient-blob-1 {
+    background: radial-gradient(circle, rgba(203, 163, 92, 0.3) 0%, rgba(203, 163, 92, 0) 70%);
+    will-change: transform;
+  }
+  .ambient-blob-2 {
+    background: radial-gradient(circle, rgba(255, 51, 102, 0.18) 0%, rgba(255, 51, 102, 0) 70%);
+    will-change: transform;
+  }
+  .ambient-blob-3 {
+    background: radial-gradient(circle, rgba(51, 204, 255, 0.18) 0%, rgba(51, 204, 255, 0) 70%);
+    will-change: transform;
+  }
+}
+
+/* ── Dark mode overrides for Tailwind utilities ── */
+html.dark .glass-nav {
+  background: rgba(12, 12, 15, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+html.dark .bg-white {
+  background-color: var(--color-card) !important;
+}
+
+/* backdrop-blur mobile menu */
+html.dark .bg-white\/95 {
+  background-color: rgba(20, 20, 24, 0.97) !important;
+}
+
+html.dark .bg-surface {
+  background-color: var(--color-bg) !important;
+}
+
+html.dark .text-gray-500 {
+  color: #8c8c9a !important;
+}
+html.dark .text-gray-400 {
+  color: #9a9aab !important;
+}
+html.dark .text-gray-600 {
+  color: #8c8c9a !important;
+}
+html.dark .placeholder-gray-400::placeholder {
+  color: #6a6a78;
+}
+
+html.dark .border-gray-100 {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .border-white {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html.dark .bg-gray-100 {
+  background-color: #1e1e22 !important;
+}
+html.dark .bg-gray-300 {
+  background-color: #3a3a3e !important;
+}
+
+html.dark .shadow-\[0_-20px_50px_rgba\(0\,0\,0\,0\.02\)\] {
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Sections with bg-white that slide over bg-surface */
+html.dark section.bg-white {
+  background-color: var(--color-card) !important;
+}
+
+/* Skeuo card dark border */
+html.dark .skeuo-card {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+html.dark .skeuo-inner {
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+html.dark .skeuo-btn {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Inputs in dark mode */
+html.dark input[type="text"],
+html.dark input[type="tel"],
+html.dark input[type="email"],
+html.dark input[type="date"],
+html.dark input[type="time"],
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+/* ── Utilities ── */
+@layer utilities {
+  .mix-blend-multiply-img img {
+    mix-blend-mode: multiply;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(45px);
+  transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-float,
+  .animate-ambient-1,
+  .animate-ambient-2,
+  .animate-ambient-3 {
+    animation: none !important;
+  }
+}
