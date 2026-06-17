@@ -83,7 +83,7 @@ export function validateSimulateRequest({ imageBase64, mimeType, sizeBytes }) {
   if (!mimeType || !mimeType.startsWith("image/")) {
     return { ok: false, status: 400, error: "File must be an image." };
   }
-  if (sizeBytes && sizeBytes > MAX_IMAGE_BYTES) {
+  if (sizeBytes != null && sizeBytes > MAX_IMAGE_BYTES) {
     return { ok: false, status: 413, error: "Image too large (max 5MB)." };
   }
   return { ok: true };
