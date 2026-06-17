@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/MSI/Desktop/Projects/lumiere/src/app/**)",
+      "Read(//c/Users/MSI/Desktop/Projects/lumiere/src/components/**)",
+      "Read(//c/Users/MSI/Desktop/Projects/lumiere/src/**)",
+      "Read(//c/Users/MSI/Desktop/Projects/lumiere/public/**)",
+      "Bash(Copy-Item \"C:\\\\Users\\\\MSI\\\\Downloads\\\\lumiere\\\\lumiere\\\\public\\\\logo.png\" \"C:\\\\Users\\\\MSI\\\\Desktop\\\\Projects\\\\lumiere\\\\public\\\\logo.png\")"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\components",
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\public",
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app\\services",
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app\\contact",
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app"
+    ]
+  }
+}

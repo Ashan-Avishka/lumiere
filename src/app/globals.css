@@ -232,6 +232,30 @@ html.dark textarea {
   color-scheme: dark;
 }
 
+/* Inputs: tone down the bright white border */
+html.dark .skeuo-input {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Service slider card caption overlays */
+html.dark .bg-white\/90 {
+  background-color: rgba(20, 20, 24, 0.93) !important;
+}
+html.dark .border-white\/40 {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Product images: multiply blends to black on dark backgrounds */
+html.dark .mix-blend-multiply-img img {
+  mix-blend-mode: normal !important;
+}
+
+/* WhatWeDo / Contact section shadows: soften on dark bg */
+html.dark section.bg-white,
+html.dark section.bg-surface {
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18) !important;
+}
+
 /* ── Utilities ── */
 @layer utilities {
   .mix-blend-multiply-img img {

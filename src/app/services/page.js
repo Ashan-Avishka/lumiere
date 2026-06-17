@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AmbientBackground from "@/components/AmbientBackground";
 import WhatWeDo from "@/components/WhatWeDo";
+import ProjectVideo from "@/components/ProjectVideo";
 import Reveal from "@/components/Reveal";
 
 export const metadata = {
@@ -32,7 +33,8 @@ export default function ServicesPage() {
           </Reveal>
         </section>
 
-        <WhatWeDo />
+        <WhatWeDo hideHeader />
+        <ProjectVideo />
       </main>
 
       <Footer />

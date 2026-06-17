@@ -32,7 +32,7 @@ export default function ContactPage() {
           </Reveal>
         </section>
 
-        <Contact />
+        <Contact hideHeader />
       </main>
 
       <Footer />

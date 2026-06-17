@@ -1,0 +1,128 @@
+<h2>Site Design Overview — 4 Features</h2>
+<p class="subtitle">Here's how the 4 changes fit into the existing site. Review each section below.</p>
+
+<div class="section">
+  <span class="label">Feature 1 — Contact Details + Email</span>
+  <div class="mockup">
+    <div class="mockup-header">Contact Component — Updated Details</div>
+    <div class="mockup-body" style="font-family:sans-serif;padding:16px;background:#f8f8f8;border-radius:8px;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div style="flex:1;min-width:180px;background:white;border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+          <div style="width:40px;height:40px;border-radius:10px;background:#f0ebe0;display:flex;align-items:center;justify-content:center;font-size:18px;">✉️</div>
+          <div><div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1px;">Email Us</div><div style="font-weight:600;color:#111;font-size:13px;">Minispotlights@gmail.com</div></div>
+        </div>
+        <div style="flex:1;min-width:180px;background:white;border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+          <div style="width:40px;height:40px;border-radius:10px;background:#f0ebe0;display:flex;align-items:center;justify-content:center;font-size:18px;">📞</div>
+          <div><div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:1px;">Call Us Directly</div><div style="font-weight:600;color:#111;font-size:13px;">(647) 247-1008</div></div>
+        </div>
+      </div>
+      <div style="background:#fffbe8;border:1px solid #f0d060;border-radius:8px;padding:10px 14px;font-size:12px;color:#856b00;">
+        📧 When a customer submits the form → Resend API route fires → admin email sent to <strong>Minispotlights@gmail.com</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <span class="label">Feature 2 — Appointment Booking + Square Payment</span>
+  <div class="mockup">
+    <div class="mockup-header">New Booking Flow (added to Contact page)</div>
+    <div class="mockup-body" style="font-family:sans-serif;padding:16px;">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Step 1 — Pick a Date &amp; Time</div>
+          <div style="background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;">
+              <div style="text-align:center;font-size:10px;color:#bbb;">Su</div><div style="text-align:center;font-size:10px;color:#bbb;">Mo</div><div style="text-align:center;font-size:10px;color:#bbb;">Tu</div><div style="text-align:center;font-size:10px;color:#bbb;">We</div><div style="text-align:center;font-size:10px;color:#bbb;">Th</div><div style="text-align:center;font-size:10px;color:#bbb;">Fr</div><div style="text-align:center;font-size:10px;color:#bbb;">Sa</div>
+              <div style="text-align:center;font-size:11px;color:#ccc;">1</div><div style="text-align:center;font-size:11px;color:#ccc;">2</div>
+              <div style="text-align:center;font-size:11px;background:#cba35c;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin:auto;">3</div>
+              <div style="text-align:center;font-size:11px;">4</div><div style="text-align:center;font-size:11px;">5</div><div style="text-align:center;font-size:11px;">6</div><div style="text-align:center;font-size:11px;">7</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span style="background:#f0ebe0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;color:#cba35c;">9:00 AM</span>
+              <span style="background:#f0ebe0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;color:#cba35c;">11:00 AM</span>
+              <span style="background:#f0ebe0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;color:#cba35c;">2:00 PM</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;font-size:20px;color:#ccc;padding-top:24px;">→</div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Step 2 — Pay Deposit via Square</div>
+          <div style="background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+            <div style="font-size:12px;color:#555;margin-bottom:8px;">Consultation Deposit</div>
+            <div style="font-size:22px;font-weight:700;color:#111;margin-bottom:10px;">$50.00</div>
+            <div style="background:#f4f4f4;border-radius:8px;padding:8px;margin-bottom:8px;">
+              <div style="font-size:10px;color:#999;margin-bottom:4px;">Card Number</div>
+              <div style="font-size:12px;color:#333;">•••• •••• •••• 4242</div>
+            </div>
+            <div style="background:#111;color:white;border-radius:8px;padding:8px;text-align:center;font-size:12px;font-weight:600;">Pay &amp; Confirm Booking</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;font-size:20px;color:#ccc;padding-top:24px;">→</div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Step 3 — Confirmation</div>
+          <div style="background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">✅</div>
+            <div style="font-weight:700;color:#111;margin-bottom:4px;">Booked!</div>
+            <div style="font-size:12px;color:#999;">Admin notified via email</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <span class="label">Feature 3 — Project Video Section (Homepage + Services Page)</span>
+  <div class="mockup">
+    <div class="mockup-header">Video Section — Homepage placement: between WhatWeDo and Products</div>
+    <div class="mockup-body" style="font-family:sans-serif;padding:16px;">
+      <div style="background:#111;border-radius:16px;padding:24px;color:white;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+        <div style="flex:1;min-width:180px;">
+          <div style="font-size:10px;color:#cba35c;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Featured Project</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.2;">See the Transformation</div>
+          <div style="font-size:13px;color:#aaa;line-height:1.6;">Watch how we brought a client's home to life with our permanent LED system — from installation to the first lights-on moment.</div>
+        </div>
+        <div style="flex:2;min-width:260px;">
+          <div style="background:#1e1e1e;border-radius:12px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:1px solid #333;">
+            <div style="width:56px;height:56px;background:rgba(203,163,92,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+              <div style="width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:20px solid #cba35c;margin-left:4px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <span class="label">Feature 4 — Indoor Lighting Carousel (Services page, under Holiday &amp; Commercial)</span>
+  <div class="mockup">
+    <div class="mockup-header">Auto-sliding infinite carousel — 5 cards</div>
+    <div class="mockup-body" style="font-family:sans-serif;padding:16px;overflow:hidden;">
+      <div style="display:flex;gap:16px;overflow:hidden;">
+        <div style="min-width:160px;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+          <div style="height:100px;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;font-size:28px;">💡</div>
+          <div style="padding:12px;"><div style="font-weight:700;font-size:13px;color:#111;">Under Cabinet</div><div style="font-size:11px;color:#999;margin-top:4px;">Clean task lighting.</div></div>
+        </div>
+        <div style="min-width:160px;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+          <div style="height:100px;background:linear-gradient(135deg,#0f2027,#203a43);display:flex;align-items:center;justify-content:center;font-size:28px;">🔆</div>
+          <div style="padding:12px;"><div style="font-weight:700;font-size:13px;color:#111;">Cove Lighting</div><div style="font-size:11px;color:#999;margin-top:4px;">Ambient ceiling glow.</div></div>
+        </div>
+        <div style="min-width:160px;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+          <div style="height:100px;background:linear-gradient(135deg,#1c1c3a,#2d2d5a);display:flex;align-items:center;justify-content:center;font-size:28px;">🏠</div>
+          <div style="padding:12px;"><div style="font-weight:700;font-size:13px;color:#111;">Accent Walls</div><div style="font-size:11px;color:#999;margin-top:4px;">Highlight any space.</div></div>
+        </div>
+        <div style="min-width:160px;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+          <div style="height:100px;background:linear-gradient(135deg,#12002c,#270053);display:flex;align-items:center;justify-content:center;font-size:28px;">🛋️</div>
+          <div style="padding:12px;"><div style="font-weight:700;font-size:13px;color:#111;">Living Room</div><div style="font-size:11px;color:#999;margin-top:4px;">Warm cozy ambiance.</div></div>
+        </div>
+        <div style="min-width:160px;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+          <div style="height:100px;background:linear-gradient(135deg,#001524,#003153);display:flex;align-items:center;justify-content:center;font-size:28px;">🍽️</div>
+          <div style="padding:12px;"><div style="font-weight:700;font-size:13px;color:#111;">Dining & Kitchen</div><div style="font-size:11px;color:#999;margin-top:4px;">Perfect mood lighting.</div></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:10px;font-size:11px;color:#999;">← slides automatically, loops infinitely →</div>
+    </div>
+  </div>
+</div>

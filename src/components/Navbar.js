@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, Smartphone, Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Smartphone, Menu, X } from "lucide-react";
 
 const LINKS = [
   { label: "Home", href: "/" },
@@ -48,12 +49,14 @@ export default function Navbar({ active = "Home" }) {
             className="flex items-center space-x-3 group cursor-pointer"
             aria-label="Lumiere home"
           >
-            <span className="w-10 h-10 skeuo-card !rounded-2xl flex items-center justify-center bg-white group-hover:scale-105 transition-transform">
-              <Sparkles className="text-gold w-5 h-5" />
-            </span>
-            <span className="text-2xl font-display font-bold tracking-tight text-ink">
-              Lumiere
-            </span>
+            <Image
+              src="/logo.png"
+              alt="Lumiere"
+              width={120}
+              height={40}
+              className="h-30 w-auto object-contain mt-2"
+              priority
+            />
           </Link>
 
           <div className="hidden md:flex items-center space-x-10 text-sm font-medium">

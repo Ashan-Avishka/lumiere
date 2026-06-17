@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { Palette, Power, Gift, Briefcase, GlassWater } from "lucide-react";
+import { Palette, Power, Gift, Briefcase, GlassWater, Lightbulb } from "lucide-react";
 import Reveal from "./Reveal";
 
 const COLORS = ["#cba35c", "#ff3366", "#33ccff", "#8a2be2"];
@@ -12,10 +12,47 @@ const SERVICE_CARDS = [
   { img: "/service_commercial.png", title: "Commercial", desc: "Elevate business fronts.", Icon: Briefcase },
   { img: "/service_patio.png", title: "Patio & Bistro", desc: "Warm cozy deck vibes.", Icon: GlassWater },
   { img: "/service_rgb.png", title: "Dynamic RGB", desc: "16M colors any time.", Icon: Palette },
+  { img: "/indoor_1.png", title: "Indoor Lighting", desc: "Beautiful indoor ambiance.", Icon: Lightbulb },
 ];
 
-export default function WhatWeDo() {
+export default function WhatWeDo({ hideHeader = false }) {
   const [color, setColor] = useState(null);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [animating, setAnimating] = useState(true);
+  const [stepPx, setStepPx] = useState(0);
+  const intervalRef = useRef(null);
+  const sliderRef = useRef(null);
+
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const GAP = 24; // gap-6 = 1.5rem = 24px
+    const measure = () => {
+      const cw = (el.offsetWidth - 3 * GAP) / 4 + GAP;
+      setStepPx(cw);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const advance = useCallback(() => {
+    setAnimating(true);
+    setSlideIndex((i) => i + 1);
+  }, []);
+
+  useEffect(() => {
+    intervalRef.current = setInterval(advance, 3200);
+    return () => clearInterval(intervalRef.current);
+  }, [advance]);
+
+  function handleTransitionEnd() {
+    if (slideIndex >= SERVICE_CARDS.length) {
+      setAnimating(false);
+      setSlideIndex(0);
+    }
+  }
 
   const active = !!color;
   const cardGlow = active
@@ -30,21 +67,23 @@ export default function WhatWeDo() {
       id="what-we-do"
       className="py-32 px-6 relative z-40 bg-white shadow-[0_-20px_50px_rgba(0,0,0,0.02)] rounded-[3rem] mt-[-2rem]"
     >
-      <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-20">
-        <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-2 px-4 py-2 skeuo-card !rounded-full bg-surface">
-          Capabilities
-        </div>
-        <h2 className="font-display text-4xl lg:text-6xl font-bold tracking-tight text-ink">
-          What We Do
-        </h2>
-        <p className="text-gray-500 max-w-2xl mx-auto text-xl pt-2">
-          One system. Infinite possibilities. Total control beautifully
-          encapsulated.
-        </p>
-      </Reveal>
+      {!hideHeader && (
+        <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-20">
+          <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-2 px-4 py-2 skeuo-card !rounded-full bg-surface">
+            Capabilities
+          </div>
+          <h2 className="font-display text-4xl lg:text-6xl font-bold tracking-tight text-ink">
+            What We Do
+          </h2>
+          <p className="text-gray-500 max-w-2xl mx-auto text-xl pt-2">
+            One system. Infinite possibilities. Total control beautifully
+            encapsulated.
+          </p>
+        </Reveal>
+      )}
 
       <div className="max-w-8xl mx-auto bg-surface p-4 sm:p-8 rounded-[3rem] border border-white skeuo-inner">
-        <div className="bento-grid">
+        <div className="bento-grid overflow-hidden -mb-2">
           {/* App preview block */}
           <Reveal
             className="bg-gradient-to-br from-[#18181b] to-[#09090b] col-span-12 lg:col-span-8 p-8 sm:p-12 flex flex-col justify-between overflow-hidden relative min-h-[450px] transition-all duration-700 rounded-[2.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-white/5"
@@ -172,35 +211,65 @@ export default function WhatWeDo() {
             )}
           </Reveal>
 
-          {/* Service image cards */}
-          {SERVICE_CARDS.map(({ img, title, desc, Icon }) => (
-            <Reveal
-              key={title}
-              className="skeuo-card col-span-12 md:col-span-6 lg:col-span-3 p-4 group cursor-pointer overflow-hidden relative min-h-[320px] flex items-end"
-            >
-              <div className="absolute inset-4 rounded-[2rem] overflow-hidden bg-gray-100">
-                <Image
-                  src={img}
-                  alt={title}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-110 transition-transform duration-1000"
-                />
-              </div>
-              <div className="absolute inset-4 bg-gradient-to-t from-black/50 via-transparent to-transparent z-10 pointer-events-none rounded-[2rem]" />
-              <div className="relative z-20 bg-white/90 backdrop-blur-xl p-5 rounded-[2rem] w-full shadow-2xl border-[1.5px] border-white/40 m-2 mt-auto">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-ink text-base">{title}</h4>
-                    <p className="text-[10px] text-gray-500 font-light">{desc}</p>
+          {/* Service cards slider */}
+          <Reveal className="col-span-12 mb-5">
+            <div ref={sliderRef} >
+              <div
+                className="flex gap-6"
+                style={{
+                  transform: `translateX(-${slideIndex * stepPx}px)`,
+                  transition: animating ? "transform 0.7s ease-in-out" : "none",
+                }}
+                onTransitionEnd={handleTransitionEnd}
+              >
+                {[...SERVICE_CARDS, ...SERVICE_CARDS].map(({ img, title, desc, Icon }, i) => (
+                  <div
+                    key={`${title}-${i}`}
+                    className="skeuo-card p-4 group cursor-pointer overflow-hidden relative shrink-0 flex items-end"
+                    style={{ width: stepPx > 0 ? `${stepPx - 24}px` : "calc(25% - 18px)", minHeight: "320px" }}
+                  >
+                    <div className="absolute inset-4 rounded-[2rem] overflow-hidden bg-gray-100">
+                      <Image
+                        src={img}
+                        alt={title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover group-hover:scale-110 transition-transform duration-1000"
+                      />
+                    </div>
+                    <div className="absolute inset-4 bg-gradient-to-t from-black/50 via-transparent to-transparent z-10 pointer-events-none rounded-[2rem]" />
+                    <div className="relative z-20 bg-white/90 backdrop-blur-xl p-5 rounded-[2rem] w-full shadow-2xl border-[1.5px] border-white/40 m-2 mt-auto">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-bold text-ink text-base">{title}</h4>
+                          <p className="text-[10px] text-gray-500 font-light">{desc}</p>
+                        </div>
+                        <span className="w-9 h-9 flex items-center justify-center skeuo-inner !rounded-full bg-inset">
+                          <Icon className="w-3.5 h-3.5 text-gold" />
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <span className="w-9 h-9 rounded-full flex items-center justify-center skeuo-inner !rounded-full bg-inset">
-                    <Icon className="w-3.5 h-3.5 text-gold" />
-                  </span>
-                </div>
+                ))}
               </div>
-            </Reveal>
-          ))}
+            </div>
+            {/* Dot indicators */}
+            <div className="flex justify-center gap-2 mt-5">
+              {SERVICE_CARDS.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Go to slide ${i + 1}`}
+                  onClick={() => { setAnimating(true); setSlideIndex(i); }}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    (slideIndex % SERVICE_CARDS.length) === i
+                      ? "w-6 bg-gold"
+                      : "w-1.5 bg-gray-300"
+                  }`}
+                />
+              ))}
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import Image from "next/image";
 
 export default function Footer() {
   return (
@@ -7,12 +7,13 @@ export default function Footer() {
       <div className="max-w-8xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 mb-16">
         <div className="col-span-2 md:col-span-1 space-y-4">
           <div className="flex items-center space-x-2">
-            <span className="w-8 h-8 rounded-full bg-ink flex items-center justify-center text-white">
-              <Sparkles className="w-4 h-4 text-gold" />
-            </span>
-            <span className="text-lg font-display font-bold tracking-tight text-ink">
-              Lumiere
-            </span>
+            <Image
+              src="/logo.png"
+              alt="Lumiere"
+              width={140}
+              height={80}
+              className="h-30 w-auto object-contain -mt-16 -mb-10"
+            />
           </div>
           <p className="text-sm text-gray-500 font-light max-w-xs leading-relaxed">
             Redefining architectural aesthetics with minimalist smart lighting
@@ -20,7 +21,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 ml-10">
           <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
             Services
           </h4>

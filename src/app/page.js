@@ -6,6 +6,7 @@ import Preloader from "@/components/Preloader";
 import AmbientBackground from "@/components/AmbientBackground";
 import Hero from "@/components/Hero";
 import WhatWeDo from "@/components/WhatWeDo";
+import ProjectVideo from "@/components/ProjectVideo";
 import Contact from "@/components/Contact";
 import Reveal from "@/components/Reveal";
 
@@ -66,13 +67,16 @@ export default function HomePage() {
               <Reveal
                 key={title}
                 delay={i * 120}
-                className="skeuo-card !p-12 flex flex-col items-center text-center"
+                className="skeuo-card !p-12 flex flex-col items-center text-center relative overflow-hidden"
               >
+                <span
+                  className="absolute text-9xl font-display font-bold leading-none select-none pointer-events-none text-gold/[0.13]"
+                  style={{ top: "-1.8rem", left: "-0.75rem" }}
+                >
+                  0{i + 1}
+                </span>
                 <span className="w-20 h-20 skeuo-inner !rounded-[1.5rem] flex items-center justify-center mb-8 text-ink">
                   <Icon className="w-9 h-9" />
-                </span>
-                <span className="text-5xl font-display font-bold text-gold/20 mb-2 select-none">
-                  0{i + 1}
                 </span>
                 <h3 className="font-display text-2xl font-bold mb-4 text-ink">
                   {title}
@@ -84,6 +88,8 @@ export default function HomePage() {
         </section>
 
         <WhatWeDo />
+
+        <ProjectVideo />
 
         {/* Products */}
         <section id="products" className="py-32 bg-surface px-6 relative z-40">
