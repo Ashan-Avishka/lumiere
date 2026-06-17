@@ -17,7 +17,8 @@ const IMG2IMG_STEPS = 20;
 
 export async function POST(request) {
   try {
-    const { imageBase64, mimeType, color = "#ffdd99", brightness = 80 } = await request.json();
+    const { imageBase64, mimeType, color = "#ffdd99", brightness = 80, width, height } =
+      await request.json();
 
     // Estimate decoded size from base64 length (~4/3 expansion).
     const sizeBytes = imageBase64 ? Math.floor(imageBase64.length * 0.75) : 0;
@@ -30,6 +31,15 @@ export async function POST(request) {
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
     if (!accountId || !apiToken) {
       return NextResponse.json({ error: "Image service is not configured." }, { status: 500 });
+    }
+
+    // Aspect-matched output (multiple of 64, within Cloudflare's 256-2048 range)
+    // so the result isn't a zoomed 512x512 square. Omitted if the client didn't
+    // send valid dimensions — Cloudflare then uses its default.
+    const dims = {};
+    if (Number.isFinite(width) && Number.isFinite(height)) {
+      dims.width = Math.max(256, Math.min(2048, Math.round(width)));
+      dims.height = Math.max(256, Math.min(2048, Math.round(height)));
     }
 
     const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${CF_MODEL}`;
@@ -46,6 +56,7 @@ export async function POST(request) {
         strength: IMG2IMG_STRENGTH,
         guidance: IMG2IMG_GUIDANCE,
         num_steps: IMG2IMG_STEPS,
+        ...dims,
       }),
     });
 

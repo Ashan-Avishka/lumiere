@@ -5,6 +5,7 @@ import {
   brightnessPhrase,
   buildLightingPrompt,
   validateSimulateRequest,
+  fitDimensions,
   MAX_IMAGE_BYTES,
 } from "./lightingPrompt.mjs";
 
@@ -35,6 +36,26 @@ test("buildLightingPrompt embeds color name, brightness phrase, and a night scen
   assert.match(p, /warm white/);
   assert.match(p, /bright and vivid/);
   assert.match(p, /night/i);
+});
+
+test("fitDimensions: landscape keeps aspect, multiples of 64, long side <= 768", () => {
+  const { width, height } = fitDimensions(4000, 3000);
+  assert.equal(width, 768);
+  assert.equal(height, 576);
+  assert.equal(width % 64, 0);
+  assert.equal(height % 64, 0);
+});
+
+test("fitDimensions: portrait keeps aspect", () => {
+  const { width, height } = fitDimensions(3000, 4000);
+  assert.equal(width, 576);
+  assert.equal(height, 768);
+});
+
+test("fitDimensions: falls back to 512 square on invalid input", () => {
+  const { width, height } = fitDimensions(0, 0);
+  assert.equal(width, 512);
+  assert.equal(height, 512);
 });
 
 test("validateSimulateRequest: rejects missing image", () => {

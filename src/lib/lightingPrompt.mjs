@@ -86,6 +86,18 @@ export const NEGATIVE_PROMPT =
   "distorted building, deformed architecture, extra windows, warped roof, blurry, lowres, " +
   "text, watermark, signature, people";
 
+// Map a photo's natural size to Stable-Diffusion-friendly output dimensions:
+// same aspect ratio, longest side <= maxSide, each side a multiple of 64 and
+// clamped to Cloudflare's [256, 2048] range. Without this, SD img2img returns a
+// 512x512 square that looks zoomed when displayed with object-fit: cover.
+export function fitDimensions(naturalW, naturalH, maxSide = 768) {
+  const w = Number(naturalW) > 0 ? Number(naturalW) : 512;
+  const h = Number(naturalH) > 0 ? Number(naturalH) : 512;
+  const round64 = (n) => Math.max(256, Math.min(2048, Math.round(n / 64) * 64));
+  const scale = Math.min(1, maxSide / Math.max(w, h));
+  return { width: round64(w * scale), height: round64(h * scale) };
+}
+
 export function validateSimulateRequest({ imageBase64, mimeType, sizeBytes }) {
   if (!imageBase64) return { ok: false, status: 400, error: "No image provided." };
   if (!mimeType || !mimeType.startsWith("image/")) {

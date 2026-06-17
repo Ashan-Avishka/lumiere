@@ -7,6 +7,7 @@ import {
   Loader2, Wand2, AlertCircle, RotateCcw, Eye,
 } from "lucide-react";
 import HouseScene from "@/components/HouseScene";
+import { fitDimensions } from "@/lib/lightingPrompt.mjs";
 import styles from "./simulator.module.css";
 
 const PRESETS = [
@@ -187,10 +188,20 @@ export default function Simulator() {
       const imageBase64 = photo.slice(comma + 1);
       const mimeType = (meta.match(/data:(.*?);base64/) || [])[1] || "image/jpeg";
 
+      // Read the photo's natural size so the render keeps its aspect ratio
+      // (otherwise SD returns a zoomed 512x512 square).
+      const natural = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+        im.onerror = () => resolve({ w: 0, h: 0 });
+        im.src = photo;
+      });
+      const { width, height } = fitDimensions(natural.w, natural.h);
+
       const res = await fetch("/api/simulate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64, mimeType, color, brightness }),
+        body: JSON.stringify({ imageBase64, mimeType, color, brightness, width, height }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Generation failed.");
