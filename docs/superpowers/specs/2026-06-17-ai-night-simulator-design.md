@@ -149,6 +149,28 @@ Changes from the original design:
 - **Quality tradeoff (accepted):** SD 1.5 img2img preserves the exact house less
   faithfully than Gemini would. `IMG2IMG_STRENGTH` is the main tuning knob.
 
+## Amendment 2 (2026-06-17): switched to a fully client-side composite
+
+Free Stable Diffusion img2img **redrew** the house instead of preserving it
+(wrong architecture, wrong aspect, still daytime). Since the requirement is "keep
+my exact house, just add night + roof lights," generative img2img is the wrong
+tool at the free tier. The feature was reworked into a **client-side composite**
+— no AI, no backend, no keys:
+
+- The uploaded photo is kept pixel-for-pixel. When "Night Mode" is on, a CSS
+  color-grade darkens it to dusk (lower brightness, cool tint, vignette) and a
+  multi-layer canvas glow (`mix-blend-mode: screen`) draws an LED line along the
+  roofline.
+- The roofline is **auto-detected** (resurrected Sobel edge detection) into
+  draggable control points, then **manually adjustable**: drag to move, tap empty
+  to add, × to remove, "Reset line" to start straight.
+- Pure geometry (`coverTransform`, `normToCanvas`/`canvasToNorm`,
+  `simplifyPoints`, `nearestInsertIndex`) lives in `src/lib/roofGeometry.mjs` with
+  node:test coverage. The Cloudflare route, `lightingPrompt.mjs`, and the
+  `CLOUDFLARE_*`/`GOOGLE_API_KEY` env vars were removed.
+- Tradeoff (accepted): lights are drawn graphics, not physically-simulated
+  reflections — but it's free, instant, and unmistakably the customer's own home.
+
 ## Out of scope
 
 - Live/auto-regeneration on every control change (rejected: burns free-tier quota).

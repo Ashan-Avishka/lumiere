@@ -4,11 +4,121 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   Sparkles, Home, UploadCloud, Trash2, SlidersHorizontal,
-  Loader2, Wand2, AlertCircle, RotateCcw, Eye,
+  Loader2, Pencil, Check, RotateCcw,
 } from "lucide-react";
 import HouseScene from "@/components/HouseScene";
-import { fitDimensions } from "@/lib/lightingPrompt.mjs";
+import {
+  normToCanvas, canvasToNorm, simplifyPoints, nearestInsertIndex,
+} from "@/lib/roofGeometry.mjs";
 import styles from "./simulator.module.css";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Roofline auto-detection (Sobel edges → highest strong edge per column)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function sobelEdges(data, w, h) {
+  const out = new Float32Array(w * h);
+  const g = (x, y) => {
+    if (x < 0 || x >= w || y < 0 || y >= h) return 0;
+    const i = (y * w + x) * 4;
+    return data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+  };
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const gx = -g(x-1,y-1) + g(x+1,y-1) - 2*g(x-1,y) + 2*g(x+1,y) - g(x-1,y+1) + g(x+1,y+1);
+      const gy = -g(x-1,y-1) - 2*g(x,y-1) - g(x+1,y-1) + g(x-1,y+1) + 2*g(x,y+1) + g(x+1,y+1);
+      out[y * w + x] = Math.min(255, Math.sqrt(gx * gx + gy * gy));
+    }
+  }
+  return out;
+}
+
+function detectRoofline(imgData, w, h) {
+  const edges = sobelEdges(imgData.data, w, h);
+  const hLimit = Math.floor(h * 0.8);
+  let sum = 0, n = 0;
+  for (let y = 0; y < hLimit; y++)
+    for (let x = 0; x < w; x++) { sum += edges[y * w + x]; n++; }
+  const mean = sum / n;
+  const threshold = Math.max(22, mean * 2.2);
+
+  const raw = [];
+  const step = 2;
+  for (let x = step; x < w - step; x += step) {
+    let bestY = -1, bestStr = 0;
+    for (let y = Math.floor(h * 0.03); y < hLimit; y++) {
+      const s = edges[y * w + x];
+      if (s > threshold) {
+        if (bestY === -1) { bestY = y; bestStr = s; }
+        else if (s > bestStr && y - bestY < 14) { bestY = y; bestStr = s; }
+        else break;
+      }
+    }
+    if (bestY > -1 && bestStr > threshold) raw.push({ x, y: bestY });
+  }
+  if (raw.length < 6) return raw;
+
+  const med = raw.map((p, i) => {
+    const lo = Math.max(0, i - 10), hi = Math.min(raw.length - 1, i + 10);
+    const ys = raw.slice(lo, hi + 1).map(q => q.y).sort((a, b) => a - b);
+    return { x: p.x, y: ys[Math.floor(ys.length / 2)] };
+  });
+
+  return med.filter((p, i) => {
+    if (i < 4 || i > med.length - 5) return true;
+    const nb = med.slice(Math.max(0, i - 4), i + 5).map(q => q.y);
+    const avg = nb.reduce((a, b) => a + b, 0) / nb.length;
+    return Math.abs(p.y - avg) < 28;
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Glow rendering (canvas with mix-blend-mode: screen)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function drawGlowSegment(ctx, pts, color, alpha) {
+  if (pts.length < 2) return;
+  const stroke = () => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2;
+      const my = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+
+  ctx.globalAlpha = 0.08 * alpha; ctx.lineWidth = 55; ctx.shadowBlur = 0;  stroke();
+  ctx.globalAlpha = 0.18 * alpha; ctx.lineWidth = 28; ctx.shadowBlur = 25; stroke();
+  ctx.globalAlpha = 0.40 * alpha; ctx.lineWidth = 12; ctx.shadowBlur = 14; stroke();
+  ctx.globalAlpha = 0.75 * alpha; ctx.lineWidth = 5;  ctx.shadowBlur = 8;  stroke();
+
+  ctx.globalAlpha = 0.92 * alpha; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.shadowBlur = 6; stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.globalAlpha = 1.0 * alpha;
+  ctx.shadowBlur = 10;
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+    acc += Math.sqrt(dx * dx + dy * dy);
+    if (acc >= 9) {
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.8, 0, Math.PI * 2); ctx.fill();
+      acc = 0;
+    }
+  }
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 const PRESETS = [
   { color: "#ffdd99", shadow: "#cba35c", label: "Warm White" },
@@ -17,27 +127,32 @@ const PRESETS = [
   { color: "#33ccff", shadow: "#33ccff", label: "Arctic" },
 ];
 const WHEEL_SIZE = 220;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const defaultLine = () =>
+  Array.from({ length: 8 }, (_, i) => ({ x: 0.15 + (0.7 * i) / 7, y: 0.34 }));
 
 export default function Simulator() {
+  const [on, setOn] = useState(false);
   const [color, setColor] = useState("#ffdd99");
-  const [photo, setPhoto] = useState(null);          // original upload (data URL)
-  const [resultImage, setResultImage] = useState(null); // AI night render (data URL)
-  const [brightness, setBrightness] = useState(80);
-  const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState(null);
-  const [showOriginal, setShowOriginal] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  const [imgDims, setImgDims] = useState({ w: 0, h: 0 });
+  const [points, setPoints] = useState([]);          // normalized 0-1 image space
+  const [intensity, setIntensity] = useState(85);
+  const [processing, setProcessing] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   const [dropping, setDropping] = useState(false);
+  const [canvasSize, setCanvasSize] = useState({ w: 0, h: 0 });
 
-  const hasPhoto = !!photo;
-  const active = !!resultImage;                      // lights are "on" once rendered
-  const displaySrc = showOriginal ? photo : (resultImage || photo);
-
-  const sceneRef = useRef(null);
-  const phoneRef = useRef(null);
-  const wheelRef = useRef(null);
-  const fileRef = useRef(null);
-  const audioRef = useRef(null);
-  const humRef = useRef({ osc: null, gain: null });
+  const sceneRef   = useRef(null);
+  const phoneRef   = useRef(null);
+  const wheelRef   = useRef(null);
+  const fileRef    = useRef(null);
+  const overlayRef = useRef(null);
+  const audioRef   = useRef(null);
+  const humRef     = useRef({ osc: null, gain: null });
+  const renderRef  = useRef(null);
+  const dragRef    = useRef({ index: null, moved: false });
+  const suppressClickRef = useRef(false);
 
   // ── Audio ──────────────────────────────────────────────────────────────
   const getAudio = useCallback(() => {
@@ -93,8 +208,9 @@ export default function Simulator() {
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // ── Parallax (desktop) ───────────────────────────────────────────────────
+  // ── Parallax (desktop, no photo) ──────────────────────────────────────────
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (window.innerWidth <= 768) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const fn = (e) => {
@@ -153,19 +269,125 @@ export default function Simulator() {
     };
   }, []);
 
-  // ── File loading ─────────────────────────────────────────────────────────
+  // ── Power toggle ───────────────────────────────────────────────────────────
+  const togglePower = useCallback((next) => {
+    setOn(next); playClick(); controlHum(next);
+  }, [playClick, controlHum]);
+
+  // ── Auto-detect roofline on upload ─────────────────────────────────────────
+  const processPhoto = useCallback((dataUrl) => {
+    setProcessing(true);
+    const img = new Image();
+    img.onload = () => {
+      setImgDims({ w: img.naturalWidth, h: img.naturalHeight });
+      const maxW = 900;
+      const pW = Math.min(img.naturalWidth, maxW);
+      const pH = Math.round(img.naturalHeight * pW / img.naturalWidth);
+      const tmp = document.createElement("canvas");
+      tmp.width = pW; tmp.height = pH;
+      const tCtx = tmp.getContext("2d", { willReadFrequently: true });
+      tCtx.drawImage(img, 0, 0, pW, pH);
+      const detected = detectRoofline(tCtx.getImageData(0, 0, pW, pH), pW, pH);
+      const norm = detected.map((p) => ({ x: p.x / pW, y: p.y / pH }));
+      const seed = norm.length >= 6 ? simplifyPoints(norm, 14) : defaultLine();
+      setPoints(seed);
+      setProcessing(false);
+      setOn(true);
+      controlHum(true);
+    };
+    img.src = dataUrl;
+  }, [controlHum]);
+
+  // ── Glow rendering ──────────────────────────────────────────────────────────
+  const renderGlow = useCallback(() => {
+    const canvas = overlayRef.current;
+    if (!canvas || !photo) return;
+    const rect = canvas.getBoundingClientRect();
+    const cW = Math.round(rect.width), cH = Math.round(rect.height);
+    if (!cW || !cH) return;
+    if (canvas.width !== cW || canvas.height !== cH) { canvas.width = cW; canvas.height = cH; }
+
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, cW, cH);
+    if (!on || points.length < 2 || !imgDims.w) return;
+
+    const mapped = points.map((p) => normToCanvas(p.x, p.y, imgDims.w, imgDims.h, cW, cH));
+    drawGlowSegment(ctx, mapped, color, intensity / 100);
+  }, [on, color, intensity, points, photo, imgDims]);
+
+  renderRef.current = renderGlow;
+  useEffect(() => { renderGlow(); }, [renderGlow]);
+
+  // Track canvas CSS size (for handle positioning) + redraw on resize.
+  useEffect(() => {
+    const canvas = overlayRef.current; if (!canvas) return;
+    const ro = new ResizeObserver(() => {
+      const rect = canvas.getBoundingClientRect();
+      setCanvasSize({ w: rect.width, h: rect.height });
+      renderRef.current?.();
+    });
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, [photo]);
+
+  // ── Point dragging (window-level so it survives leaving the handle) ─────────
+  useEffect(() => {
+    const move = (e) => {
+      if (dragRef.current.index == null) return;
+      const canvas = overlayRef.current; if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const n = canvasToNorm(e.clientX - rect.left, e.clientY - rect.top, imgDims.w, imgDims.h, rect.width, rect.height);
+      dragRef.current.moved = true;
+      const idx = dragRef.current.index;
+      setPoints((prev) => prev.map((p, i) => (i === idx ? { x: clamp01(n.x), y: clamp01(n.y) } : p)));
+    };
+    const up = () => {
+      if (dragRef.current.moved) suppressClickRef.current = true;
+      dragRef.current = { index: null, moved: false };
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  }, [imgDims]);
+
+  const startDrag = useCallback((i) => (e) => {
+    e.stopPropagation();
+    dragRef.current = { index: i, moved: false };
+  }, []);
+
+  const removePoint = useCallback((i) => (e) => {
+    e.stopPropagation();
+    setPoints((prev) => (prev.length <= 2 ? prev : prev.filter((_, idx) => idx !== i)));
+  }, []);
+
+  const addPointFromEvent = useCallback((e) => {
+    if (suppressClickRef.current) { suppressClickRef.current = false; return; }
+    const canvas = overlayRef.current; if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const n = canvasToNorm(e.clientX - rect.left, e.clientY - rect.top, imgDims.w, imgDims.h, rect.width, rect.height);
+    const np = { x: clamp01(n.x), y: clamp01(n.y) };
+    setPoints((prev) => {
+      const at = nearestInsertIndex(prev, np);
+      const next = prev.slice();
+      next.splice(at, 0, np);
+      return next;
+    });
+  }, [imgDims]);
+
+  // ── File loading ────────────────────────────────────────────────────────────
   const loadFile = useCallback((file) => {
     if (!file?.type.startsWith("image/")) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       setPhoto(e.target.result);
-      setResultImage(null);
-      setError(null);
-      setShowOriginal(false);
-      controlHum(false);
+      setEditMode(false);
+      processPhoto(e.target.result);
     };
     reader.readAsDataURL(file);
-  }, [controlHum]);
+  }, [processPhoto]);
 
   const handleDrop = useCallback((e) => {
     e.preventDefault(); setDropping(false);
@@ -173,51 +395,15 @@ export default function Simulator() {
   }, [loadFile]);
 
   const removePhoto = useCallback(() => {
-    setPhoto(null); setResultImage(null); setError(null);
-    setShowOriginal(false); controlHum(false);
+    setPhoto(null); setPoints([]); setEditMode(false); setImgDims({ w: 0, h: 0 });
+    togglePower(false);
     if (fileRef.current) fileRef.current.value = "";
-  }, [controlHum]);
+  }, [togglePower]);
 
-  // ── Generate ─────────────────────────────────────────────────────────────
-  const generate = useCallback(async () => {
-    if (!photo || generating) return;
-    setGenerating(true); setError(null);
-    try {
-      const comma = photo.indexOf(",");
-      const meta = photo.slice(0, comma);
-      const imageBase64 = photo.slice(comma + 1);
-      const mimeType = (meta.match(/data:(.*?);base64/) || [])[1] || "image/jpeg";
+  const handlePositions = (photo && imgDims.w && canvasSize.w)
+    ? points.map((p) => normToCanvas(p.x, p.y, imgDims.w, imgDims.h, canvasSize.w, canvasSize.h))
+    : [];
 
-      // Read the photo's natural size so the render keeps its aspect ratio
-      // (otherwise SD returns a zoomed 512x512 square).
-      const natural = await new Promise((resolve) => {
-        const im = new Image();
-        im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
-        im.onerror = () => resolve({ w: 0, h: 0 });
-        im.src = photo;
-      });
-      const { width, height } = fitDimensions(natural.w, natural.h);
-
-      const res = await fetch("/api/simulate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64, mimeType, color, brightness, width, height }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Generation failed.");
-
-      setResultImage(data.image);
-      setShowOriginal(false);
-      playClick(); controlHum(true);
-    } catch (e) {
-      setError(e.message || "Something went wrong. Please try again.");
-    } finally {
-      setGenerating(false);
-    }
-  }, [photo, generating, color, brightness, playClick, controlHum]);
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Render
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className={styles.root}>
@@ -247,86 +433,112 @@ export default function Simulator() {
           <div className="absolute inset-0 bg-black overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={displaySrc}
+              src={photo}
               alt="Your house"
-              className="w-full h-full object-cover select-none transition-opacity duration-700"
+              className="w-full h-full object-cover select-none"
+              style={{
+                filter: on ? "brightness(0.42) contrast(1.1) saturate(0.82)" : "none",
+                transition: "filter 0.9s ease",
+              }}
+              onLoad={() => renderRef.current?.()}
             />
 
-            {/* Soft ambient wash once lights are rendered */}
-            {active && !showOriginal && (
+            {/* Night grade overlays (only when lights on) */}
+            {on && (
+              <>
+                <div className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+                  style={{ background: "linear-gradient(180deg, rgba(8,14,34,0.55), rgba(10,16,40,0.32))", mixBlendMode: "multiply" }} />
+                <div className="absolute inset-0 pointer-events-none"
+                  style={{ background: "radial-gradient(ellipse 85% 65% at 50% 42%, transparent 55%, rgba(0,0,0,0.45))" }} />
+                <div className="absolute inset-0 pointer-events-none transition-all duration-700"
+                  style={{ background: `radial-gradient(ellipse 100% 45% at 50% 0%, ${color}22 0%, transparent 60%)`, mixBlendMode: "screen" }} />
+              </>
+            )}
+
+            {/* Glow canvas (screen blend = adds light) */}
+            <canvas
+              ref={overlayRef}
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              style={{ mixBlendMode: "screen" }}
+            />
+
+            {/* Interaction layer for adding points (edit mode only) */}
+            {editMode && (
               <div
-                className="absolute inset-0 pointer-events-none transition-all duration-700"
-                style={{
-                  background: `radial-gradient(ellipse 100% 45% at 50% 0%, ${color}14 0%, transparent 60%)`,
-                  mixBlendMode: "screen",
-                }}
+                className="absolute inset-0 z-10 cursor-crosshair"
+                onClick={addPointFromEvent}
               />
             )}
 
-            {/* Generating overlay */}
-            {generating && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/65 backdrop-blur-sm z-10">
+            {/* Draggable handles (edit mode only) */}
+            {editMode && handlePositions.map((c, i) => (
+              <div
+                key={i}
+                className="absolute z-20"
+                style={{ left: c.x, top: c.y, transform: "translate(-50%,-50%)", touchAction: "none" }}
+              >
+                <div
+                  onPointerDown={startDrag(i)}
+                  className="w-5 h-5 rounded-full bg-white/90 border-2 border-gold cursor-grab active:cursor-grabbing shadow-[0_0_10px_rgba(203,163,92,0.8)]"
+                />
+                {points.length > 2 && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={removePoint(i)}
+                    aria-label="Remove point"
+                    className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-black/80 text-white text-[10px] leading-none flex items-center justify-center border border-white/30 hover:bg-rose-600"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+
+            {/* Processing overlay */}
+            {processing && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-30">
                 <div className="text-center">
                   <Loader2 className="w-12 h-12 animate-spin text-gold mx-auto mb-3" />
-                  <p className="text-white font-bold text-sm">Rendering your night preview…</p>
-                  <p className="text-white/40 text-xs mt-1">This can take a few seconds</p>
+                  <p className="text-white font-bold text-sm">Detecting roofline…</p>
+                  <p className="text-white/40 text-xs mt-1">You can adjust it after</p>
                 </div>
               </div>
             )}
 
-            {/* Error card */}
-            {error && !generating && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/65 backdrop-blur-sm z-10 px-6">
-                <div className="text-center max-w-sm">
-                  <AlertCircle className="w-10 h-10 text-rose-400 mx-auto mb-3" />
-                  <p className="text-white font-bold text-sm mb-1">Couldn&apos;t generate preview</p>
-                  <p className="text-white/50 text-xs mb-5">{error}</p>
-                  <button
-                    type="button" onClick={generate}
-                    className="inline-flex items-center gap-2 bg-gold text-white text-xs font-bold px-5 py-2.5 rounded-full hover:shadow-[0_0_15px_rgba(203,163,92,0.5)] transition-all"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" /> Try Again
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Change photo */}
+            {/* Top-left controls */}
             <button
               type="button" onClick={removePhoto}
-              className="absolute top-24 left-6 z-20 flex items-center gap-2 bg-black/55 backdrop-blur-sm text-white/70 hover:text-white text-xs font-bold px-4 py-2 rounded-full border border-white/10 hover:border-white/30 transition-all"
+              className="absolute top-24 left-6 z-30 flex items-center gap-2 bg-black/55 backdrop-blur-sm text-white/70 hover:text-white text-xs font-bold px-4 py-2 rounded-full border border-white/10 hover:border-white/30 transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" /> Change Photo
             </button>
 
-            {/* Before/After toggle — only once a result exists */}
-            {active && !generating && (
-              <button
-                type="button"
-                onMouseDown={() => setShowOriginal(true)}
-                onMouseUp={() => setShowOriginal(false)}
-                onMouseLeave={() => setShowOriginal(false)}
-                onTouchStart={(e) => { e.preventDefault(); setShowOriginal(true); }}
-                onTouchEnd={() => setShowOriginal(false)}
-                onTouchCancel={() => setShowOriginal(false)}
-                className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-5 py-2.5 rounded-full border border-white/15 hover:border-white/40 transition-all select-none"
-              >
-                <Eye className="w-3.5 h-3.5" /> {showOriginal ? "Showing Original" : "Hold to Compare"}
-              </button>
+            {/* Edit-mode toolbar */}
+            {editMode && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+                <span className="bg-black/65 backdrop-blur-sm text-white/80 text-xs font-bold px-4 py-2 rounded-full border border-white/10">
+                  Drag points · tap empty to add · × to remove
+                </span>
+                <button
+                  type="button" onClick={() => setPoints(defaultLine())}
+                  className="bg-black/65 backdrop-blur-sm text-white/80 hover:text-white text-xs font-bold px-4 py-2 rounded-full border border-white/10 hover:border-white/30 flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset line
+                </button>
+              </div>
             )}
 
             {/* Status pill */}
-            <div className="absolute top-24 right-6 z-20 flex items-center gap-2 bg-black/55 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
-              <span
-                className="w-2 h-2 rounded-full transition-all duration-700"
-                style={{ backgroundColor: active ? color : "#555", boxShadow: active ? `0 0 8px ${color}` : "none" }}
-              />
-              <span className="text-xs font-bold text-white/70">{active ? "Lights Rendered" : "Ready to Generate"}</span>
+            <div className="absolute top-24 right-6 z-30 flex items-center gap-2 bg-black/55 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10">
+              <span className="w-2 h-2 rounded-full transition-all duration-700"
+                style={{ backgroundColor: on ? color : "#555", boxShadow: on ? `0 0 8px ${color}` : "none" }} />
+              <span className="text-xs font-bold text-white/70">{on ? "Night · Lights On" : "Daytime · Off"}</span>
             </div>
           </div>
         ) : (
           <>
-            <HouseScene color={color} on={false} />
+            <HouseScene color={color} on={on} />
             <div
               className={`absolute inset-0 flex items-center justify-center cursor-pointer transition-all duration-200 ${dropping ? "bg-gold/10" : ""}`}
               onClick={() => fileRef.current?.click()}
@@ -344,8 +556,8 @@ export default function Simulator() {
                 </div>
                 <p className="font-display font-bold text-white text-xl mb-2">Upload Your House Photo</p>
                 <p className="text-white/45 text-sm leading-relaxed mb-5">
-                  We&apos;ll render your home at night with LED roofline<br />
-                  lighting in the color you choose.
+                  We&apos;ll trace your roofline and light it up at night —<br />
+                  right on your real home.
                 </p>
                 <span className="inline-block text-gold text-xs font-bold uppercase tracking-widest border border-gold/30 px-4 py-1.5 rounded-full">
                   JPG · PNG · WEBP
@@ -369,18 +581,18 @@ export default function Simulator() {
             <div className="flex items-center justify-between mb-6 mt-2">
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0">
-                  {generating
+                  {processing
                     ? <Loader2 className="w-5 h-5 text-gold animate-spin" />
                     : <Home className="w-5 h-5 text-white" />}
                 </span>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-bold">Location</p>
                   <p className="text-sm font-bold leading-tight">
-                    {photo ? (generating ? "Rendering…" : "Your Home") : "Demo House"}
+                    {photo ? (processing ? "Detecting…" : "Your Home") : "Demo House"}
                   </p>
                 </div>
               </div>
-              {photo && !generating && (
+              {photo && !processing && (
                 <button type="button" onClick={() => fileRef.current?.click()}
                   className="text-xs text-gold font-bold border border-gold/30 px-3 py-1.5 rounded-full hover:bg-gold/10 transition-colors">
                   Change
@@ -388,28 +600,33 @@ export default function Simulator() {
               )}
             </div>
 
-            {/* Generate card */}
-            <div className="bg-zinc-900 rounded-3xl p-5 mb-4 border border-zinc-800">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="font-display font-bold text-base mb-0.5">Night Preview</h3>
-                  <p className="text-xs font-medium transition-colors duration-500"
-                    style={{ color: active ? color : "#9ca3af" }}>
-                    {!hasPhoto ? "Upload a photo first" : active ? "Rendered — tweak & re-run" : "Pick a color, then generate"}
-                  </p>
-                </div>
+            {/* Power toggle */}
+            <div className="bg-zinc-900 rounded-3xl p-5 mb-4 flex items-center justify-between border border-zinc-800">
+              <div>
+                <h3 className="font-display font-bold text-base mb-0.5">Night Mode</h3>
+                <p className="text-xs font-medium transition-colors duration-500"
+                  style={{ color: on ? color : "#9ca3af" }}>
+                  {on ? "Lights On" : "Daytime"}
+                </p>
               </div>
-              <button
-                type="button" onClick={generate} disabled={!hasPhoto || generating}
-                className="w-full flex items-center justify-center gap-2 bg-gold text-white font-bold text-sm px-5 py-3.5 rounded-2xl transition-all hover:shadow-[0_0_18px_rgba(203,163,92,0.5)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:shadow-none"
-              >
-                {generating
-                  ? (<><Loader2 className="w-4 h-4 animate-spin" /> Rendering…</>)
-                  : (<><Wand2 className="w-4 h-4" /> {active ? "Re-generate" : "Generate Night Preview"}</>)}
-              </button>
+              <input type="checkbox" className={styles.toggle} checked={on}
+                onChange={(e) => togglePower(e.target.checked)}
+                aria-label="Toggle night lighting" />
             </div>
 
-            {/* Brightness slider */}
+            {/* Adjust roofline */}
+            {photo && (
+              <button type="button" onClick={() => setEditMode((v) => !v)}
+                className={`w-full rounded-3xl p-4 mb-4 flex items-center justify-center gap-2 font-bold text-sm transition-all border ${
+                  editMode
+                    ? "bg-gold text-white border-gold"
+                    : "bg-zinc-900 text-white border-zinc-800 hover:border-gold/50"
+                }`}>
+                {editMode ? (<><Check className="w-4 h-4" /> Done Adjusting</>) : (<><Pencil className="w-4 h-4" /> Adjust Roofline</>)}
+              </button>
+            )}
+
+            {/* Intensity slider */}
             {photo && (
               <div className="bg-zinc-900 rounded-3xl p-5 mb-4 border border-zinc-800">
                 <div className="flex items-center justify-between mb-3">
@@ -417,13 +634,15 @@ export default function Simulator() {
                     <SlidersHorizontal className="w-4 h-4 text-gold" />
                     <span className="text-xs text-gray-400 uppercase tracking-widest font-bold">Brightness</span>
                   </div>
-                  <span className="text-xs font-bold tabular-nums" style={{ color }}>{brightness}%</span>
+                  <span className="text-xs font-bold tabular-nums"
+                    style={{ color: on ? color : "#6b7280" }}>{intensity}%</span>
                 </div>
                 <input
-                  type="range" min="15" max="100" value={brightness}
-                  onChange={(e) => setBrightness(Number(e.target.value))}
-                  className="w-full h-1.5 rounded-full cursor-pointer"
+                  type="range" min="15" max="100" value={intensity}
+                  onChange={(e) => setIntensity(Number(e.target.value))}
+                  className="w-full h-1.5 rounded-full cursor-pointer disabled:opacity-40"
                   style={{ accentColor: color }}
+                  disabled={!on}
                 />
                 <div className="flex justify-between mt-1.5 text-[9px] text-zinc-600 font-bold tracking-widest">
                   <span>DIM</span><span>VIVID</span>
@@ -440,17 +659,17 @@ export default function Simulator() {
                 </span>
                 <div>
                   <p className="text-sm font-bold text-white">Upload House Photo</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Render LED lighting on your home at night</p>
+                  <p className="text-xs text-gray-500 mt-0.5">See LED lighting on your home at night</p>
                 </div>
               </button>
             )}
 
-            {/* Color presets */}
+            {/* Presets */}
             <h4 className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-3 ml-1">Quick Presets</h4>
             <div className="grid grid-cols-2 gap-3 mb-5">
               {PRESETS.map((p) => (
                 <button key={p.label} type="button"
-                  onClick={() => setColor(p.color)}
+                  onClick={() => { setColor(p.color); togglePower(true); }}
                   className="bg-zinc-900 border p-3 rounded-2xl flex flex-col items-center gap-1.5 transition-all active:scale-95 group"
                   style={{ borderColor: color === p.color ? p.shadow : "rgb(39,39,42)" }}>
                   <span className="w-7 h-7 rounded-full"
@@ -468,13 +687,10 @@ export default function Simulator() {
                   className="rounded-full cursor-crosshair relative z-10"
                   style={{ touchAction: "none", boxShadow: "0 0 30px rgba(0,0,0,0.5)" }} />
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full border-4 border-zinc-900 z-20 transition-all duration-300"
-                  style={{
-                    backgroundColor: color,
-                    boxShadow: `0 0 22px ${color}, inset 0 2px 8px rgba(0,0,0,0.6)`,
-                  }} />
+                  style={{ backgroundColor: color, boxShadow: `0 0 22px ${color}, inset 0 2px 8px rgba(0,0,0,0.6)` }} />
               </div>
               <p className="text-[10px] text-zinc-600 mt-4 text-center max-w-[190px] leading-relaxed">
-                Drag to pick your architectural lighting color, then hit Generate.
+                Drag to pick your lighting color. Use “Adjust Roofline” to fine-tune placement.
               </p>
             </div>
 
