@@ -297,6 +297,7 @@ export default function Simulator() {
                 onMouseLeave={() => setShowOriginal(false)}
                 onTouchStart={(e) => { e.preventDefault(); setShowOriginal(true); }}
                 onTouchEnd={() => setShowOriginal(false)}
+                onTouchCancel={() => setShowOriginal(false)}
                 className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-5 py-2.5 rounded-full border border-white/15 hover:border-white/40 transition-all select-none"
               >
                 <Eye className="w-3.5 h-3.5" /> {showOriginal ? "Showing Original" : "Hold to Compare"}

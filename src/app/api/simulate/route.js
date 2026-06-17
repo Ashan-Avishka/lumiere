@@ -23,7 +23,7 @@ export async function POST(request) {
     const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY });
     const chat = ai.chats.create({ model: "gemini-2.5-flash-image" });
     const response = await chat.sendMessage({
-      content: [
+      message: [
         { inlineData: { mimeType, data: imageBase64 } },
         buildLightingPrompt({ color, brightness }),
       ],
