@@ -127,6 +127,28 @@ the demo `HouseScene` shown before upload (friendly empty state).
 - `GOOGLE_API_KEY` in `.env.local` (free key from aistudio.google.com/apikey). User will
   provide.
 
+## Amendment (2026-06-17): provider switched to Cloudflare Workers AI
+
+Gemini 2.5 Flash Image turned out to have **no free tier** — a live test returned
+HTTP 429 with `generate_content_free_tier_requests, limit: 0`. Per the project's
+"free API" requirement, the provider was switched to **Cloudflare Workers AI**
+img2img (`@cf/runwayml/stable-diffusion-v1-5-img2img`), which has a free daily
+allowance.
+
+Changes from the original design:
+- The route calls Cloudflare's REST endpoint
+  (`/accounts/{id}/ai/run/{model}`) with `Authorization: Bearer`, body
+  `{ prompt, negative_prompt, image_b64, strength, guidance, num_steps }`, and
+  reads back a **binary PNG** (converted to a base64 data URL).
+- Env vars are now `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (replacing
+  `GOOGLE_API_KEY`); `@google/genai` was uninstalled.
+- `buildLightingPrompt` now produces a **descriptive** prompt (SD is not an
+  instruction-follower); structure preservation comes from a low img2img
+  `strength` (0.55), not prompt wording. A `NEGATIVE_PROMPT` steers SD away from
+  daytime/cartoon/distorted-architecture failure modes.
+- **Quality tradeoff (accepted):** SD 1.5 img2img preserves the exact house less
+  faithfully than Gemini would. `IMG2IMG_STRENGTH` is the main tuning knob.
+
 ## Out of scope
 
 - Live/auto-regeneration on every control change (rejected: burns free-tier quota).

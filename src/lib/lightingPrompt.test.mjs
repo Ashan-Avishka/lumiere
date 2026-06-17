@@ -30,11 +30,11 @@ test("brightnessPhrase: low/mid/high", () => {
   assert.equal(brightnessPhrase(90), "bright and vivid");
 });
 
-test("buildLightingPrompt embeds color, brightness, and the no-redesign guard", () => {
+test("buildLightingPrompt embeds color name, brightness phrase, and a night scene", () => {
   const p = buildLightingPrompt({ color: "#ffdd99", brightness: 90 });
   assert.match(p, /warm white/);
   assert.match(p, /bright and vivid/);
-  assert.match(p, /do not redesign/i);
+  assert.match(p, /night/i);
 });
 
 test("validateSimulateRequest: rejects missing image", () => {

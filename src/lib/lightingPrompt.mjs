@@ -65,18 +65,26 @@ export function brightnessPhrase(brightness) {
   return "bright and vivid";
 }
 
+// Descriptive prompt tuned for Stable Diffusion img2img (Cloudflare Workers AI).
+// SD is not an instruction-follower — it wants a description of the desired
+// output, not an "edit this photo" command. Structure preservation comes from a
+// low img2img `strength` in the route, not from the prompt.
 export function buildLightingPrompt({ color, brightness }) {
   const name = hexToColorName(color);
   const intensity = brightnessPhrase(brightness);
   return [
-    "Edit this exact photo of a house.",
-    "Keep the building, structure, landscaping, and camera angle identical — do not redesign the house.",
-    "Change the time of day to evening dusk/night so the scene is naturally darker.",
-    `Add realistic permanent LED architectural lighting running cleanly along the roofline, eaves, and gables, glowing ${name}.`,
-    `The lights should be ${intensity}, with a soft realistic glow and gentle light spill onto the walls.`,
-    "Photorealistic result, no text, no watermark.",
+    "Photorealistic exterior photo of the same house at night under a dark dusk sky,",
+    `permanent LED architectural accent lighting glowing ${name} running along the roofline, eaves and gables,`,
+    `${intensity} lights with a soft realistic glow and gentle spill onto the walls,`,
+    "warm inviting evening scene, high detail, sharp focus.",
   ].join(" ");
 }
+
+// Steers SD away from the most common img2img failure modes on house photos.
+export const NEGATIVE_PROMPT =
+  "daytime, bright daylight, blue sky, overexposed, cartoon, illustration, painting, " +
+  "distorted building, deformed architecture, extra windows, warped roof, blurry, lowres, " +
+  "text, watermark, signature, people";
 
 export function validateSimulateRequest({ imageBase64, mimeType, sizeBytes }) {
   if (!imageBase64) return { ok: false, status: 400, error: "No image provided." };
