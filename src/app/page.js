@@ -48,9 +48,9 @@ export default function HomePage() {
         {/* Why choose us */}
         <section
           id="why-us"
-          className="py-32 bg-surface px-6 relative z-40"
+          className="py-16 sm:py-24 md:py-32 bg-surface px-6 relative z-40"
         >
-          <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-20">
+          <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-12 sm:mb-16 md:mb-20">
             <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-2 px-4 py-2 skeuo-card !rounded-full">
               Why Choose Us
             </div>
@@ -67,7 +67,7 @@ export default function HomePage() {
               <Reveal
                 key={title}
                 delay={i * 120}
-                className="skeuo-card !p-12 flex flex-col items-center text-center relative overflow-hidden"
+                className="skeuo-card !p-8 sm:!p-10 md:!p-12 flex flex-col items-center text-center relative overflow-hidden"
               >
                 <span
                   className="absolute text-9xl font-display font-bold leading-none select-none pointer-events-none text-gold/[0.13]"
@@ -92,8 +92,8 @@ export default function HomePage() {
         <ProjectVideo />
 
         {/* Products */}
-        <section id="products" className="py-32 bg-surface px-6 relative z-40">
-          <Reveal className="max-w-8xl mx-auto mb-20 text-center space-y-4">
+        <section id="products" className="py-16 sm:py-24 md:py-32 bg-surface px-6 relative z-40">
+          <Reveal className="max-w-8xl mx-auto mb-12 sm:mb-16 md:mb-20 text-center space-y-4">
             <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-2 px-4 py-2 skeuo-card !rounded-full">
               Hardware
             </div>
@@ -105,14 +105,14 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <div className="max-w-8xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="max-w-8xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             {PRODUCTS.map(({ img, title, desc }, i) => (
               <Reveal
                 key={title}
                 delay={i * 100}
-                className="skeuo-card !rounded-3xl !p-7 flex flex-col items-center text-center mix-blend-multiply-img cursor-pointer group transition-colors relative overflow-hidden"
+                className="skeuo-card !rounded-3xl !p-4 sm:!p-7 flex flex-col items-center text-center mix-blend-multiply-img cursor-pointer group transition-colors relative overflow-hidden"
               >
-                <div className="relative h-52 w-full flex items-center justify-center mb-6 skeuo-inner !rounded-2xl p-4">
+                <div className="relative h-64 sm:h-56 md:h-52 w-full flex items-center justify-center mb-5 skeuo-inner !rounded-2xl p-4">
                   <Image
                     src={img}
                     alt={title}

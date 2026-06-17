@@ -111,7 +111,7 @@ export default function Navbar({ active = "Home" }) {
       {/* Mobile menu overlay */}
       <div
         id="mobile-menu"
-        className={`fixed inset-0 bg-white/95 backdrop-blur-2xl z-40 flex flex-col items-center justify-center space-y-8 text-2xl font-display font-bold transition-transform duration-500 md:hidden ${
+        className={`fixed inset-0 bg-white/95 backdrop-blur-2xl z-[45] flex flex-col items-center justify-center space-y-8 text-2xl font-display font-bold transition-transform duration-500 md:hidden ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >

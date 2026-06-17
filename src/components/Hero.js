@@ -44,10 +44,10 @@ export default function Hero() {
               property with a beautiful, minimalist smart lighting system.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full pt-2">
+            <div className="flex flex-row items-center gap-3 w-full pt-2">
               <Link
                 href="/#contact"
-                className="skeuo-primary px-10 py-4 w-full sm:w-auto text-center text-base font-bold shadow-xl"
+                className="skeuo-primary flex-1 sm:flex-none px-6 sm:px-10 py-3.5 sm:py-4 text-center text-sm sm:text-base font-bold shadow-xl"
               >
                 Get an Estimate
               </Link>
@@ -56,7 +56,7 @@ export default function Hero() {
                 type="button"
                 onClick={() => setNight((v) => !v)}
                 aria-pressed={night}
-                className="skeuo-card !rounded-full px-8 py-4 w-full sm:w-auto text-center text-sm font-bold group flex items-center justify-center gap-4 bg-white"
+                className="skeuo-card !rounded-full flex-1 sm:flex-none px-4 sm:px-8 py-3.5 sm:py-4 text-center text-sm font-bold group flex items-center justify-center gap-2 sm:gap-4 bg-white"
               >
                 <span
                   className={`w-11 h-6 rounded-full relative shadow-inner p-1 transition-colors duration-300 ${
@@ -69,7 +69,7 @@ export default function Hero() {
                     }`}
                   />
                 </span>
-                <span className="uppercase tracking-widest text-gray-600 group-hover:text-ink transition-colors">
+                <span className="uppercase tracking-widest text-gray-600 group-hover:text-ink transition-colors whitespace-nowrap">
                   {night ? "Day Mode" : "Night Mode"}
                 </span>
               </button>
