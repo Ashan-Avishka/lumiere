@@ -5,14 +5,42 @@
       "Read(//c/Users/MSI/Desktop/Projects/lumiere/src/components/**)",
       "Read(//c/Users/MSI/Desktop/Projects/lumiere/src/**)",
       "Read(//c/Users/MSI/Desktop/Projects/lumiere/public/**)",
-      "Bash(Copy-Item \"C:\\\\Users\\\\MSI\\\\Downloads\\\\lumiere\\\\lumiere\\\\public\\\\logo.png\" \"C:\\\\Users\\\\MSI\\\\Desktop\\\\Projects\\\\lumiere\\\\public\\\\logo.png\")"
+      "Bash(Copy-Item \"C:\\\\Users\\\\MSI\\\\Downloads\\\\lumiere\\\\lumiere\\\\public\\\\logo.png\" \"C:\\\\Users\\\\MSI\\\\Desktop\\\\Projects\\\\lumiere\\\\public\\\\logo.png\")",
+      "Skill(impeccable)",
+      "Skill(impeccable:*)",
+      "Bash(node .claude/skills/impeccable/scripts/context.mjs)",
+      "mcp__plugin_context7_context7__query-docs",
+      "Bash(git add *)",
+      "Bash(git commit -m 'docs: AI night-render simulator design spec *)",
+      "Bash(git commit -m 'docs: AI night-render simulator implementation plan *)",
+      "Read(//c/Users/MSI/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.0/skills/subagent-driven-development/**)",
+      "Bash(npm test *)",
+      "Bash(git commit *)",
+      "Bash(bash __TRACKED_VAR__/review-package 5adb27f ef90e07)",
+      "Bash(ls -la \"C:/Users/MSI/Desktop/Projects/lumiere/.git/sdd/\" 2>&1 || mkdir -p \"C:/Users/MSI/Desktop/Projects/lumiere/.git/sdd\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\MSI\\\\Desktop\\\\Projects\\\\lumiere\\\\src\\\\app\\\\api\\\\simulate\")",
+      "Bash(bash __TRACKED_VAR__/review-package 87bdadf a068a08)",
+      "Bash(bash __TRACKED_VAR__/review-package a068a08 c3398c1)",
+      "Read(//c/Users/MSI/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.0/skills/requesting-code-review/**)",
+      "Bash(node --test src/lib/lightingPrompt.test.mjs)",
+      "Bash(node -e \"const g=require\\('@google/genai'\\); console.log\\('version', require\\('@google/genai/package.json'\\).version\\)\")",
+      "Bash(node -p \"require\\('@google/genai/package.json'\\).version\")",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "Bash(npm uninstall *)",
+      "Bash(npm run *)",
+      "Bash(git rm *)",
+      "Bash(rmdir src/app/api/simulate)",
+      "Bash(git reset *)",
+      "Bash(git restore *)",
+      "WebSearch"
     ],
     "additionalDirectories": [
       "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\components",
       "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\public",
       "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app\\services",
       "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app\\contact",
-      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app"
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\src\\app",
+      "C:\\Users\\MSI\\Desktop\\Projects\\lumiere\\.git\\sdd"
     ]
   }
 }

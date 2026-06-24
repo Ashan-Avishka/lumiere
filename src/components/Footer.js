@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function Footer() {
   return (
     <footer className="bg-surface border-t border-gray-100 pt-20 pb-12 px-6 relative z-40">
-      <div className="max-w-8xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 mb-16">
+      <div className="max-w-8xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 mb-16">
         <div className="col-span-2 md:col-span-1 space-y-4">
           <div className="flex items-center space-x-2">
             <Image
@@ -21,7 +21,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="space-y-4 ml-10">
+        <div className="space-y-4">
           <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
             Services
           </h4>
@@ -79,7 +79,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="max-w-8xl mx-auto border-t border-gray-200/50 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="max-w-8xl mx-auto border-t border-gray-200/50 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="text-xs font-semibold text-gray-400">
           © 2026 Lumiere Lighting. All rights reserved.
         </p>

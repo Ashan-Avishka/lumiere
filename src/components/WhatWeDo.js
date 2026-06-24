@@ -28,8 +28,10 @@ export default function WhatWeDo({ hideHeader = false }) {
     if (!el) return;
     const GAP = 24; // gap-6 = 1.5rem = 24px
     const measure = () => {
-      const cw = (el.offsetWidth - 3 * GAP) / 4 + GAP;
-      setStepPx(cw);
+      const w = el.offsetWidth;
+      const N = w < 640 ? 1 : w < 1024 ? 2 : 4;
+      setStepPx((w + GAP) / N);
+      setSlideIndex(0);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -65,10 +67,10 @@ export default function WhatWeDo({ hideHeader = false }) {
   return (
     <section
       id="what-we-do"
-      className="py-32 px-6 relative z-40 bg-white shadow-[0_-20px_50px_rgba(0,0,0,0.02)] rounded-[3rem] mt-[-2rem]"
+      className="py-16 sm:py-24 md:py-32 px-6 relative z-40 bg-white shadow-[0_-20px_50px_rgba(0,0,0,0.02)] rounded-[3rem] mt-[-2rem]"
     >
       {!hideHeader && (
-        <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-20">
+        <Reveal className="max-w-8xl mx-auto text-center space-y-4 mb-12 sm:mb-16 md:mb-20">
           <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-2 px-4 py-2 skeuo-card !rounded-full bg-surface">
             Capabilities
           </div>
@@ -86,7 +88,7 @@ export default function WhatWeDo({ hideHeader = false }) {
         <div className="bento-grid overflow-hidden -mb-2">
           {/* App preview block */}
           <Reveal
-            className="bg-gradient-to-br from-[#18181b] to-[#09090b] col-span-12 lg:col-span-8 p-8 sm:p-12 flex flex-col justify-between overflow-hidden relative min-h-[450px] transition-all duration-700 rounded-[2.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-white/5"
+            className="bg-gradient-to-br from-[#18181b] to-[#09090b] col-span-12 lg:col-span-8 p-6 sm:p-8 md:p-12 flex flex-col justify-between overflow-hidden relative min-h-[380px] sm:min-h-[450px] transition-all duration-700 rounded-[2.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-white/5"
             style={cardGlow}
           >
             <div
@@ -117,7 +119,7 @@ export default function WhatWeDo({ hideHeader = false }) {
             </div>
 
             {/* Abstract phone embed with reactive glow ring */}
-            <div className="self-end -mr-10 -mb-20 sm:-mr-4 sm:-mb-24 z-10 w-64 md:w-80 h-[400px] bg-surface rounded-[2.5rem] border-[8px] border-white shadow-[0_30px_60px_rgba(0,0,0,0.1)] relative overflow-hidden skeuo-inner rotate-[5deg] hover:rotate-[2deg] transition-transform duration-700">
+            <div className="self-end -mr-8 -mb-16 sm:-mr-4 sm:-mb-24 z-10 w-48 sm:w-64 md:w-80 h-[320px] sm:h-[400px] bg-surface rounded-[2.5rem] border-[8px] border-white shadow-[0_30px_60px_rgba(0,0,0,0.1)] relative overflow-hidden skeuo-inner rotate-[5deg] hover:rotate-[2deg] transition-transform duration-700">
               <div className="absolute top-0 w-32 h-6 bg-white left-1/2 -translate-x-1/2 rounded-b-[1rem] shadow-sm z-20" />
               <div className="w-full h-full p-6 pt-16 flex flex-col relative z-10">
                 <p className="text-[10px] uppercase tracking-widest text-gold font-bold mb-1 text-center">
@@ -153,7 +155,7 @@ export default function WhatWeDo({ hideHeader = false }) {
 
           {/* Live Symphony color dots */}
           <Reveal
-            className="bg-gradient-to-br from-[#18181b] to-[#09090b] col-span-12 lg:col-span-4 p-8 sm:p-12 flex flex-col items-center justify-center rounded-[2.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-white/5 relative overflow-hidden transition-all duration-700"
+            className="bg-gradient-to-br from-[#18181b] to-[#09090b] col-span-12 lg:col-span-4 p-6 sm:p-8 md:p-12 flex flex-col items-center justify-center rounded-[2.5rem] shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-white/5 relative overflow-hidden transition-all duration-700"
             style={cardGlow}
           >
             <div
@@ -225,10 +227,13 @@ export default function WhatWeDo({ hideHeader = false }) {
                 {[...SERVICE_CARDS, ...SERVICE_CARDS].map(({ img, title, desc, Icon }, i) => (
                   <div
                     key={`${title}-${i}`}
-                    className="skeuo-card p-4 group cursor-pointer overflow-hidden relative shrink-0 flex items-end"
-                    style={{ width: stepPx > 0 ? `${stepPx - 24}px` : "calc(25% - 18px)", minHeight: "320px" }}
+                    className="skeuo-card p-3 sm:p-4 group cursor-pointer overflow-hidden relative shrink-0 flex items-end"
+                    style={{
+                      width: stepPx > 0 ? `${stepPx - 24}px` : "calc(25% - 18px)",
+                      height: stepPx > 0 ? `${stepPx - 24}px` : "calc(25vw - 18px)",
+                    }}
                   >
-                    <div className="absolute inset-4 rounded-[2rem] overflow-hidden bg-gray-100">
+                    <div className="absolute inset-3 sm:inset-4 rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-gray-100">
                       <Image
                         src={img}
                         alt={title}
@@ -237,15 +242,15 @@ export default function WhatWeDo({ hideHeader = false }) {
                         className="object-cover group-hover:scale-110 transition-transform duration-1000"
                       />
                     </div>
-                    <div className="absolute inset-4 bg-gradient-to-t from-black/50 via-transparent to-transparent z-10 pointer-events-none rounded-[2rem]" />
-                    <div className="relative z-20 bg-white/90 backdrop-blur-xl p-5 rounded-[2rem] w-full shadow-2xl border-[1.5px] border-white/40 m-2 mt-auto">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-bold text-ink text-base">{title}</h4>
-                          <p className="text-[10px] text-gray-500 font-light">{desc}</p>
+                    <div className="absolute inset-3 sm:inset-4 bg-gradient-to-t from-black/50 via-transparent to-transparent z-10 pointer-events-none rounded-[1.5rem] sm:rounded-[2rem]" />
+                    <div className="relative z-20 bg-white/90 backdrop-blur-xl p-3 sm:p-5 rounded-[1.25rem] sm:rounded-[2rem] w-full shadow-2xl border-[1.5px] border-white/40 m-1.5 sm:m-2 mt-auto">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-ink text-sm sm:text-base truncate">{title}</h4>
+                          <p className="text-[9px] sm:text-[10px] text-gray-500 font-light">{desc}</p>
                         </div>
-                        <span className="w-9 h-9 flex items-center justify-center skeuo-inner !rounded-full bg-inset">
-                          <Icon className="w-3.5 h-3.5 text-gold" />
+                        <span className="w-7 h-7 sm:w-9 sm:h-9 flex items-center justify-center skeuo-inner !rounded-full bg-inset shrink-0">
+                          <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gold" />
                         </span>
                       </div>
                     </div>

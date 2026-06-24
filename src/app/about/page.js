@@ -29,12 +29,12 @@ export default function AboutPage() {
 
       <main className="relative z-10">
         {/* Header */}
-        <section className="pt-40 pb-20 bg-surface px-6">
+        <section className="pt-28 sm:pt-36 md:pt-40 pb-12 sm:pb-16 md:pb-20 bg-surface px-6">
           <Reveal className="max-w-8xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 font-bold text-gold uppercase tracking-[0.15em] text-xs mb-6 px-4 py-2 skeuo-card !rounded-full">
               Our Story
             </div>
-            <h1 className="font-display text-5xl md:text-7xl font-bold tracking-tight mb-6 text-ink">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6 text-ink">
               Guided by excellence.
             </h1>
             <p className="text-gray-500 max-w-2xl mx-auto text-xl leading-relaxed">
@@ -45,7 +45,7 @@ export default function AboutPage() {
         </section>
 
         {/* Content */}
-        <section className="py-24 bg-white px-6 rounded-[3rem] relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.02)]">
+        <section className="py-16 sm:py-24 bg-white px-6 rounded-[3rem] relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.02)]">
           <div className="max-w-4xl mx-auto space-y-16 leading-relaxed text-gray-600 text-lg">
             <Reveal className="grid lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-6">
